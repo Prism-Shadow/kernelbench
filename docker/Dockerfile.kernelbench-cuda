@@ -54,6 +54,11 @@ RUN python3 -m pip install openai litellm && \
     git -C /opt/kernelbench/repo checkout FETCH_HEAD && \
     python3 -m pip install --no-deps --ignore-requires-python -e /opt/kernelbench/repo
 
+# KernelBench's pinned checker treats "pass" in docstrings and string literals as
+# an inheritance bypass. Install the AST-based fix used by the Harbor verifier.
+COPY docker/patches/kernel_static_checker.py /opt/kernelbench/repo/src/kernelbench/kernel_static_checker.py
+RUN python3 -m py_compile /opt/kernelbench/repo/src/kernelbench/kernel_static_checker.py
+
 # 4. Clone ThunderKittens headers at pinned commit for optional TK backend support
 ARG THUNDERKITTENS_COMMIT="67845f5fa48d05343dbbc1ba1403f11061f08d2d"
 RUN git init /opt/ThunderKittens && \
